@@ -59,11 +59,11 @@ def evaluate_solution(solution_path: str, translator: str, input_path: str, outp
     tests = {}
     for i in range(1, tests_number + 1):
         test_path = generate_test_path(i, input_path, True)
-        if test_path.type == str:
-            with open(test_path, 'r') as test_input:
+        if type(test_path) == str:
+            with open(test_path) as test_input:
                 test = run_solution(cmd, test_input)
                 tests[i] = test
-                with open(generate_test_path(i, output_path, False), 'r') as expected_output_stream:
+                with open(generate_test_path(i, output_path, False)) as expected_output_stream:
                     expected_output_string = expected_output_stream.read()
                 tests[i]['correct_output'] = evaluate_output(tests[i]['stdout'], expected_output_string)
         else:
