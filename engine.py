@@ -32,8 +32,6 @@ def ask_for_files(files: list[str], test_number, is_input: bool) -> str:
     return files[file_number - 1]
 
 def evaluate_output(solution_output: str, expected_output: str) -> bool:
-    print(f'{solution_output = }')
-    print(f'{expected_output = }')
     if solution_output == expected_output:
         return True
     return False
@@ -61,7 +59,6 @@ def generate_cmd(translator: str, solution_path: str) -> list[str]:
 
 def generate_test_path(test_number, test_path, is_input: bool):
     matches = []
-    print(f'{test_path = }')
     for i in os.listdir(test_path):
         if str(test_number) in i:
             if is_input:
@@ -89,14 +86,12 @@ def evaluate_solution(solution_path: str, translator: str, input_path: str, outp
         number_of_tests = int(len(os.listdir(input_path)) / 2)
     else:
         number_of_tests = len(os.listdir(input_path))
-    print(number_of_tests)
     cmd = generate_cmd(translator, solution_path)
     tests = {}
     for i in range(1, number_of_tests + 1):
         test_path = generate_test_path(i, input_path, True)
         if type(test_path) != str:
             test_path = ask_for_files(test_path, i, True)
-        print(test_path)
         with open(test_path) as test_input:
             test = run_solution(cmd, test_input)
             tests[i] = test
@@ -111,6 +106,4 @@ def evaluate_solution(solution_path: str, translator: str, input_path: str, outp
                 tests[i]['expected_output'] = expected_output_stream.read()
             tests[i]['expected_output'] = correct_line_separator(tests[i]['expected_output'])['string']
             tests[i]['is_correct_output'] = evaluate_output(tests[i]['stdout'], tests[i]['expected_output'])
-    
-    print(tests)
     return tests
