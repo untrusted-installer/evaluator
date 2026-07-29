@@ -23,21 +23,41 @@ output_path = format_path(input('Enter the path to the directory where all the o
 evaluation_results = evaluate_solution(solution_path, 'python', input_path, output_path)
 for i in range(1, len(evaluation_results) + 1):
     print(f'Test #{i}:')
+    print()
+    
+    # return code
     print(f'Return code: {evaluation_results[i]["return_code"]}')
     if evaluation_results[i]['return_code'] == 0:
         print('Status: OK')
     else:
         print('Status: Wrong!')
-    print(f'Errors:\n{evaluation_results[i]["stderr"]}')
+    print()
+    
+    # stderr
+    print(f'Errors:\n{evaluation_results[i]["stderr"]}', end='')
     if evaluation_results[i]['stderr'] == '':
         print('Status: OK')
     else:
+        if evaluation_results[i]['stderr'][-1] == '\n':
+            print()
+        print()
         print('Status: Wrong!')
-    print(f'Solution output:\n{evaluation_results[i]["stdout"]}\n')
-    print(f'Expected output:\n{evaluation_results[i]["expected_output"]}\n')
+    print()
+    
+    # stdout
+    print(f'Solution output:\n{evaluation_results[i]["stdout"]}')
+    if evaluation_results[i]['stdout'][-1] != '\n':
+        print()
+    print(f'Expected output:\n{evaluation_results[i]["expected_output"]}')
+    if evaluation_results[i]["expected_output"][-1] != '\n':
+        print()
     if evaluation_results[i]['is_correct_output']:
         print('Status: OK')
     else:
         print('Status: Wrong!')
+    print()
+    
+    # line separator consistency
     if not evaluation_results[i]['line_separator_consistency']:
         print("WARNING: line separators aren't consistent!")
+        print()
