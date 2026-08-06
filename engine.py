@@ -33,17 +33,27 @@ def extend_path(*args):
     return path
 
 # asks user to choose which file is the appropriate for the test
-def ask_for_files(files: list[str], test_number, is_input: bool) -> str:
-    if is_input:
-        print(f'Select the file which has the correct input for test #{test_number}:')
+def ask_for_files(files: list[str], test_number: int, is_input: bool) -> str:
+    if files:
+        if is_input:
+            print(f'Select the file which has the correct input for test #{test_number}:')
+        else:
+            print(f'Select the file which has the correct output for test #{test_number}:')
+        
+        # print all the files
+        for i, file_path in enumerate(files):
+            print(f'{i + 1}. {file_path}')
+        file_number = int(input('Enter the file number: '))
+        print()
+        
+        return files[file_number - 1]
     else:
-        print(f'Select the file which has the correct output for test #{test_number}:')
-    for i, file_path in enumerate(files):
-        print(f'{i + 1}. {file_path}')
-    file_number = int(input('Enter the file number: '))
-    print()
-    
-    return files[file_number - 1]
+        if is_input:
+            print(f'We did not find any input for test #{test_number}.')
+        else:
+            print(f'We did not find any output for test #{test_number}.')
+        file: str = input('Enter the file path: ')
+        return file
 
 # checks if solution output is equal to expected output
 def evaluate_output(solution_output: str, expected_output: str) -> bool:
@@ -73,24 +83,23 @@ def generate_cmd(translator: str, solution_path: str) -> list[str]:
     return # there is no compilers for now
 
 # finds appropriate file/files for the test
-def generate_test_path(test_number, test_path, is_input: bool):
-    matches = []
-    for i in os.listdir(test_path):
-        if str(test_number) in i:
-            
-            if is_input:
-                if 'in' in i.lower() or 'input' in i.lower():
-                    matches.append(extend_path(test_path, i))
-            
-            else:
-                if 'out' in i.lower() or 'output' in i.lower():
-                    matches.append(extend_path(test_path, i))
+def generate_test_path(test_number, test_directory, is_input: bool, used_files: list[str]):
+    matches: list[str] = []
+    for i in os.listdir(test_directory):
+        if extend_path(test_directory, i) not in used_files:
+            if str(test_number) in i:
+                
+                if is_input:
+                    if 'in' in i.lower() or 'input' in i.lower():
+                        matches.append(extend_path(test_directory, i))
+                
+                else:
+                    if 'out' in i.lower() or 'output' in i.lower():
+                        matches.append(extend_path(test_directory, i))
     
-    if len(matches) == 1:
-        return matches[0]
-        # test_path + '\\' +
-    else:
-        return matches
+    if len(matches) != 1:
+        matches = [ask_for_files(matches, test_number, is_input)]
+    return matches[0]
 
 # coordinates the evaluation
 def evaluate_solution(solution_path: str, translator: str, input_directory: str, output_directory: str):
@@ -102,10 +111,11 @@ def evaluate_solution(solution_path: str, translator: str, input_directory: str,
         number_of_tests = len(os.listdir(input_directory))
     cmd = generate_cmd(translator, solution_path)
     tests = {}
-    for i in range(1, number_of_tests + 1):
-        input_path = generate_test_path(i, input_directory, True)
-        if type(input_path) != str:
-            input_path = ask_for_files(input_path, i, True)
+    used_files = []
+    for i in range(number_of_tests, 0, -1):
+        input_path = generate_test_path(i, input_directory, True, used_files)
+        used_files.append(input_path)
+        
         with open(input_path) as test_input:
             test = run_solution(cmd, test_input)
             
@@ -118,9 +128,8 @@ def evaluate_solution(solution_path: str, translator: str, input_directory: str,
             test['line_separator_consistency'] = corrected_line_separator['line_separator_consistency']
             
             # expected output
-            output_path = generate_test_path(i, output_directory, False)
-            if type(output_path) != str:
-                output_path = ask_for_files(output_path, i, False)
+            output_path = generate_test_path(i, output_directory, False, used_files)
+            used_files.append(output_path)
             with open(output_path) as output_stream:
                 test['expected_output'] = output_stream.read()
             test['expected_output'] = correct_line_separator(test['expected_output'])['string']
@@ -128,6 +137,7 @@ def evaluate_solution(solution_path: str, translator: str, input_directory: str,
             # output evaluation
             test['is_correct_output'] = evaluate_output(test['stdout'], test['expected_output'])
             
+            # adding current test to other tests
             tests[i] = test
     
     return tests

@@ -16,11 +16,15 @@ print('You need to provide inputs and outputs.')
 print('All the inputs and outputs must be separated in files and each input/output name must contain test number and')
 print('in/input or out/output keyword respectively.')
 print('All the inputs and outputs can be in the same directory, but they also can be separated.')
-print("Currently, we don't support zip files.")
+print('In the directory/directories must not be anything besides inputs/outputs.')
+print('Currently, we do not support zip files.')
+
 solution_path = format_path(input('Enter the solution path: '))
 input_path = format_path(input('Enter the path to the directory where all the inputs are located: '))
 output_path = format_path(input('Enter the path to the directory where all the outputs are located: '))
+
 evaluation_results = evaluate_solution(solution_path, 'python', input_path, output_path)
+
 for i in range(1, len(evaluation_results) + 1):
     print(f'Test #{i}:')
     print()
@@ -59,5 +63,5 @@ for i in range(1, len(evaluation_results) + 1):
     
     # line separator consistency
     if not evaluation_results[i]['line_separator_consistency']:
-        print("WARNING: line separators aren't consistent!")
+        print('WARNING: line separators are not consistent!')
         print()
