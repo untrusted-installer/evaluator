@@ -30,7 +30,7 @@ Run it by double-clicking the file or running it from the directory where the re
 
 ## Test separation
 
-- separated as Infokup (does not to be exactly as Infokup, but needs to meet prerequisites):
+- separated as Infokup (it does not need to be exactly as Infokup, but it needs to meet these prerequisites):
   - tests separated to different files
   - each file is one input/output
   - each files' name needs to contain test number and in/input or out/output keyword
