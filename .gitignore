@@ -1,13 +1,22 @@
-**/__pycache__
+# cache
+__pycache__/
+compiling_cache/
 
-# Virtual environment
-**/venv/
+private/
+
+# virtual environment
+.venv/
 
 # PyCharm
-**/.idea
+.idea/
 
 # Visual Studio Code
-**/.vscode/
+.vscode/
 
 # translators preservation
 !translators/**
+
+# PyInstaller files
+/evaluator.spec
+build/
+dist/
